@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RYZN Music Group | Ecosistema Digitale Globale Horizon</title>
+    <style>
+        :root {
+            --bg-deep: #000000;
+            --bg-card: rgba(18, 18, 22, 0.6);
+            --bg-card-hover: rgba(28, 28, 34, 0.8);
+            --border-ios: rgba(255, 255, 255, 0.05);
+            --border-ios-focus: rgba(255, 255, 255, 0.2);
+            --text-primary: #FFFFFF;
+            --text-secondary: #8E8E93;
+            --text-tertiary: #48484A;
+            --accent-blue: linear-gradient(135deg, #00F2FE 0%, #4FACFE 100%);
+            --accent-purple: #BF5AF2;
+            --accent-gold: #FFD60A;
+            --accent-emerald: #34C759;
+            --ios-blur: blur(40px);
+            --transition-smooth: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            letter-spacing: -0.02em;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            padding-bottom: 140px;
+        }
+
+        /* Ambient Apple Canvas Background */
+        .ambient-mesh {
+            position: fixed;
+            width: 100vw;
+            height: 100vh;
+            top: 0; left: 0;
+            z-index: -2;
+            overflow: hidden;
+            background: #000000;
+            pointer-events: none;
+        }
+
+        .glow-sphere {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(160px);
+            opacity: 0.08;
+            pointer-events: none;
+        }
+
+        .sphere-1 { width: 800px; height: 800px; background: #00F2FE; top: -300px; left: -200px; animation: pulseGlow 15s infinite alternate ease-in-out; }
+        .sphere-2 { width: 700px; height: 700px; background: #BF5AF2; bottom: -200px; right: -100px; animation: pulseGlow 22s infinite alternate-reverse ease-in-out; }
+        .sphere-3 { width: 600px; height: 600px; background: #FFD60A; top: 40%; left: 40%; animation: pulseGlow 28s infinite alternate ease-in-out; opacity: 0.04;}
+
+        @keyframes pulseGlow {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.06; }
+            100% { transform: translate(50px, 40px) scale(1.1); opacity: 0.12; }
+        }
+
+        /* iOS Navigation Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: var(--ios-blur);
+            -webkit-backdrop-filter: var(--ios-blur);
+            border-bottom: 1px solid var(--border-ios);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+        }
+
+        .logo-block { display: flex; flex-direction: column; cursor: pointer; }
+        .logo-block .main-brand {
+            font-weight: 800;
+            font-size: 26px;
+            letter-spacing: -0.05em;
+            background: var(--accent-blue);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .logo-block .sub-brand {
+            font-size: 9px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-top: 3px;
+            font-weight: 600;
+        }
+
+        nav .nav-list {
+            display: flex;
+            gap: 4px;
+            list-style: none;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 4px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .tab-trigger {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 8px 20px;
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .tab-trigger:hover { color: var(--text-primary); }
+        .tab-trigger.active {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .header-actions .btn-login {
+            background: #FFFFFF;
+            border: none;
+            color: #000000;
+            padding: 10px 22px;
+            border-radius: 18px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .header-actions .btn-login:hover {
+            opacity: 0.9;
+            transform: scale(0.98);
+        }
+
+        /* Typography & Layout Panels */
+        .wrapper {
+            max-width: 1200px;
+            margin: 60px auto;
+            padding: 0 40px;
+        }
+
+        .view-pane {
+            display: none;
+            animation: paneTransition 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .view-pane.active-pane { display: block; }
+
+        @keyframes paneTransition {
+            0% { opacity: 0; transform: translateY(15px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .glass-panel {
+            background: var(--bg-card);
+            backdrop-filter: var(--ios-blur);
+            -webkit-backdrop-filter: var(--ios-blur);
+            border: 1px solid var(--border-ios);
+            border-radius: 24px;
+            padding: 50px;
+            margin-bottom: 40px;
+            transition: var(--transition-smooth);
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(255, 255, 255, 0.08);
+            background: var(--bg-card-hover);
+        }
+
+        .badge {
+            display: inline-flex;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-secondary);
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+        .badge-primary { color: #00F2FE; background: rgba(0, 242, 254, 0.05); }
+        .badge-premium { color: var(--accent-purple); background: rgba(191, 90, 242, 0.05); }
+        .badge-elite { color: var(--accent-gold); background: rgba(255, 214, 10, 0.05); }
+        .badge-enterprise { color: var(--accent-emerald); background: rgba(52, 199, 89, 0.05); }
+
+        .title-huge { font-size: 56px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; margin-bottom: 25px; color: #FFFFFF; }
+        .title-large { font-size: 38px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; margin-bottom: 20px; color: #FFFFFF; }
+        .title-medium { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 15px; color: #FFFFFF; }
+        
+        .desc-text { font-size: 17px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 40px; font-weight: 400; }
+        .desc-small { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #FFFFFF;
+            color: #000000;
+            padding: 16px 32px;
+            border-radius: 24px;
+            font-weight: 600;
+            font-size: 15px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+        .btn-action:hover { transform: translateY(-1px); box-shadow: 0 12px 30px rgba(255,255,255,0.08); }
+        
+        .btn-action-outline {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-ios);
+            margin-left: 15px;
+        }
+        .btn-action-outline:hover { background: rgba(255,255,255,0.03); border-color: var(--border-ios-focus); }
+        
+        .btn-action-contact {
+            background: var(--accent-blue);
+            color: #000;
+            border: none;
+        }
+
+        .grid-half { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        .grid-third { display: grid; grid-template-columns: repeat(3, 1fr); gap: 35px; }
+
+        /* TAB 1: HOME EXTENDED */
+        .hero-minimal {
+            padding: 60px 0;
+            border-bottom: 1px solid var(--border-ios);
+            margin-bottom: 60px;
+        }
+
+        .metric-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-top: 60px;
+        }
+        .metric-item {
+            border-top: 1px solid var(--border-ios);
+            padding-top: 20px;
+        }
+        .metric-item .num { font-size: 32px; font-weight: 700; color: #FFFFFF; }
+        .metric-item .lbl { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; margin-top: 5px; font-weight: 600; }
+
+        .pillar-card {
+            background: rgba(255,255,255,0.01);
+            border: 1px solid var(--border-ios);
+            padding: 30px;
+            border-radius: 20px;
+        }
+        
+        .process-steps {
+            list-style: none;
+            counter-reset: steps;
+            margin-top: 30px;
+        }
+        .process-steps li {
+            position: relative;
+            padding-left: 60px;
+            margin-bottom: 30px;
+        }
+        .process-steps li::before {
+            counter-increment: steps;
+            content: counter(steps);
+            position: absolute;
+            left: 0;
+            top: -5px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--accent-blue);
+        }
+
+        /* Simulator UI elements */
+        .sim-box {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-ios);
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+        .sim-row { display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; }
+        .sim-input {
+            flex: 1;
+            min-width: 150px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-ios);
+            padding: 12px 16px;
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+            outline: none;
+        }
+        .sim-input:focus { border-color: var(--border-ios-focus); }
+        .sim-result-card {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 18px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+
+        /* TAB 2: AURA & RIO SHOWCASE DETAILED */
+        .rio-section-header {
+            padding: 80px 0;
+            text-align: center;
+            border-bottom: 1px solid var(--border-ios);
+            margin-bottom: 50px;
+        }
+        .rio-date-tag {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+
+        .allocation-box {
+            background: rgba(255,255,255,0.01);
+            border: 1px solid var(--border-ios);
+            border-radius: 20px;
+            padding: 35px;
+        }
+
+        .tech-spec-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 30px;
+        }
+        .tech-spec-card {
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--border-ios);
+            padding: 25px;
+            border-radius: 16px;
+        }
+        
+        .timeline-box {
+            border-left: 2px solid var(--border-ios);
+            padding-left: 30px;
+            margin-left: 20px;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 40px;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -37px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent-gold);
+            box-shadow: 0 0 10px var(--accent-gold);
+        }
+        .timeline-item h4 { color: white; font-size: 18px; margin-bottom: 5px; }
+        .timeline-item span { color: var(--text-secondary); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 10px; }
+
+        /* TAB 3: STRUTTURA ECONOMICA */
+        .tier-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 60px; }
+        .tier-panel {
+            background: rgba(10, 10, 12, 0.5);
+            border: 1px solid var(--border-ios);
+            border-radius: 24px;
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+        .tier-panel.premium-active { border-color: rgba(191, 90, 242, 0.3); background: rgba(15, 15, 20, 0.6); }
+        .tier-panel.elite-active { border-color: rgba(255, 214, 10, 0.3); background: rgba(20, 18, 10, 0.6); }
+        .tier-panel.enterprise-active { border-color: rgba(52, 199, 89, 0.3); background: rgba(10, 20, 12, 0.6); }
+        
+        .price-display { font-size: 48px; font-weight: 800; color: white; margin: 25px 0 15px 0; display: flex; align-items: baseline; }
+        .price-display span { font-size: 14px; color: var(--text-secondary); font-weight: 400; margin-left: 8px; }
+
+        .feature-points { list-style: none; margin: 30px 0; }
+        .feature-points li {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            font-size: 15px;
+            color: rgba(255,255,255,0.8);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            line-height: 1.4;
+        }
+        .feature-points li::before { content: "—"; color: var(--text-secondary); }
+
+        .faq-block { border-top: 1px solid var(--border-ios); padding-top: 40px; }
+        .faq-node { margin-bottom: 30px; }
+        .faq-node h4 { font-size: 16px; font-weight: 600; color: white; margin-bottom: 8px; }
+
+        /* TAB 4: CLAUSOLE LEGALI TABLE */
+        .legal-table { width: 100%; border-collapse: collapse; margin-top: 30px; }
+        .legal-table th { text-align: left; padding: 16px; font-size: 12px; text-transform: uppercase; color: var(--text-secondary); border-bottom: 1px solid var(--border-ios); font-weight: 600; }
+        .legal-table td { padding: 24px 16px; border-bottom: 1px solid rgba(255,255,255,0.03); font-size: 14px; vertical-align: top; line-height: 1.6; color: rgba(255,255,255,0.75); }
+        .clause-bold { font-weight: 600; color: #FFFFFF; display: block; margin-bottom: 4px; font-size: 15px; }
+
+        /* Horizon ID Security Overlay */
+        .modal-mask { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: var(--ios-blur); -webkit-backdrop-filter: var(--ios-blur); display: none; justify-content: center; align-items: center; z-index: 1000; opacity: 0; transition: opacity 0.5s ease; padding: 20px; }
+        .modal-mask.open { display: flex; opacity: 1; }
+        .modal-box { background: #0A0A0C; border: 1px solid var(--border-ios); width: 100%; max-width: 450px; border-radius: 24px; padding: 40px; text-align: center; transform: scale(0.95); transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+        .modal-mask.open .modal-box { transform: scale(1); }
+        .horizon-badge { width: 50px; height: 50px; background: #FFFFFF; border-radius: 14px; margin: 0 auto 20px auto; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; color: #000000; }
+
+        /* iOS Bottom Navigation Bar */
+        .ios-dock-bar {
+            display: none;
+            position: fixed;
+            bottom: 30px; left: 50%;
+            transform: translateX(-50%);
+            background: rgba(10, 10, 12, 0.7);
+            backdrop-filter: var(--ios-blur);
+            -webkit-backdrop-filter: var(--ios-blur);
+            border: 1px solid var(--border-ios);
+            padding: 6px;
+            border-radius: 24px;
+            z-index: 999;
+            width: 90%;
+            max-width: 400px;
+            justify-content: space-between;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        .dock-btn { background: none; border: none; color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: 500; cursor: pointer; padding: 8px; transition: var(--transition-smooth); width: 25%; }
+        .dock-btn.active { color: var(--text-primary); }
+        .dock-btn svg { width: 20px; height: 20px; fill: currentColor; }
+        
+        .contact-box {
+            background: rgba(0, 242, 254, 0.05);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        /* RESPONSIVE DESIGN INTERVENTS */
+        @media (max-width: 1024px) {
+            .grid-half, .grid-third, .tech-spec-row { grid-template-columns: 1fr; gap: 30px; }
+            .tier-layout { grid-template-columns: 1fr; gap: 30px; }
+            .metric-row { grid-template-columns: 1fr 1fr; gap: 30px; }
+            header nav { display: none; }
+            .ios-dock-bar { display: flex; }
+        }
+
+        @media (max-width: 768px) {
+            .wrapper { padding: 0 20px; margin: 30px auto; }
+            .title-huge { font-size: 38px; }
+            .title-large { font-size: 28px; }
+            .hero-minimal { padding: 30px 0; }
+            .metric-row { grid-template-columns: 1fr; gap: 20px; }
+            .glass-panel { padding: 30px 20px; border-radius: 20px; }
+            .tier-panel { padding: 35px 20px; }
+            .price-display { font-size: 38px; }
+            .btn-action { width: 100%; margin-bottom: 10px; }
+            .btn-action-outline { margin-left: 0; }
+            .legal-table th { display: none; }
+            .legal-table td { display: block; width: 100%; padding: 15px 0; border-bottom: 1px solid var(--border-ios); }
+            .legal-table tr { display: block; margin-bottom: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-mesh">
+        <div class="glow-sphere sphere-1"></div>
+        <div class="glow-sphere sphere-2"></div>
+        <div class="glow-sphere sphere-3"></div>
+    </div>
+
+    <header>
+        <div class="logo-block" onclick="switchPane('pane-home')">
+            <span class="main-brand">RYZN</span>
+            <span class="sub-brand">Horizon Ecosystem</span>
+        </div>
+        <nav>
+            <ul class="nav-list">
+                <li><button class="tab-trigger active" id="btn-pane-home" onclick="switchPane('pane-home')">Dashboard</button></li>
+                <li><button class="tab-trigger" id="btn-pane-aura" onclick="switchPane('pane-aura')">Aura & Live Rio</button></li>
+                <li><button class="tab-trigger" id="btn-pane-pricing" onclick="switchPane('pane-pricing')">Struttura Economica</button></li>
+                <li><button class="tab-trigger" id="btn-pane-legal" onclick="switchPane('pane-legal')">Clausole Legali</button></li>
+            </ul>
+        </nav>
+        <div class="header-actions">
+            <button class="btn-login" onclick="triggerLoginGate()">Horizon ID</button>
+        </div>
+    </header>
+
+    <main class="wrapper">
+
+        <section id="pane-home" class="view-pane active-pane">
+            <div class="hero-minimal">
+                <span class="badge badge-primary">Rilascio Internazionale 2026</span>
+                <h1 class="title-huge">La prima etichetta discografica interamente meritocratica.</h1>
+                <p class="desc-text" style="max-width: 800px;">
+                    Abbandoniamo le logiche predatorie dell'industria musicale vecchio stampo. Ryzn Music Group unisce l'analisi computazionale avanzata al finanziamento diretto delle opere artistiche. Se la tua musica possiede i requisiti tecnici e stilistici richiesti dall'ecosistema Horizon, i costi di mix, master spaziale ed esportazione globale sono interamente coperti. Nessun debito residuo, nessuna perdita dei diritti morali.
+                </p>
+                <div>
+                    <a href="mailto:dev.ryzn@gmail.com?subject=Candidatura%20Artista%20Horizon" class="btn-action">Invia Candidatura (A&R)</a>
+                    <button class="btn-action btn-action-outline" onclick="switchPane('pane-pricing')">Esplora Modelli</button>
+                </div>
+
+                <div class="metric-row">
+                    <div class="metric-item"><div class="num">0 €</div><div class="lbl">Costi Iniziali per l'Artista</div></div>
+                    <div class="metric-item"><div class="num">100%</div><div class="lbl">Proprietà Editoriale Protetta</div></div>
+                    <div class="metric-item"><div class="num">24-Bit</div><div class="lbl">Risoluzione Master Audio</div></div>
+                    <div class="metric-item"><div class="num">Instant</div><div class="lbl">Liquidazione dei Proventi</div></div>
+                </div>
+            </div>
+
+            <div class="glass-panel">
+                <h2 class="title-large">Un'infrastruttura di calcolo e distribuzione parallela.</h2>
+                <p class="desc-text">
+                    La musica distribuita tramite Ryzn non si affida ad intermediari o aggregatori terzi di massa. Ogni traccia approvata viene integrata direttamente nei nodi di streaming ad alta fedeltà della piattaforma Aura. Questo elimina le latenze di rendicontazione finanziaria: l'ascolto da parte dell'utente finale si traduce immediatamente in un micro-accredito sul bilancio contabile dell'artista, tracciabile e prelevabile senza attese trimestrali.
+                </p>
+                
+                <div class="grid-third">
+                    <div class="pillar-card">
+                        <h3 class="title-medium" style="font-size:18px;">Validazione Spettrale</h3>
+                        <p class="desc-small">Ogni opera viene sottoposta a un'analisi di coerenza acustica tramite reti neurali. Valutiamo l'estensione della dinamica e la pulizia delle frequenze per garantire uno standard di riproduzione ineccepibile sui sistemi professionali e hi-fi.</p>
+                    </div>
+                    <div class="pillar-card">
+                        <h3 class="title-medium" style="font-size:18px;">Smart Governance</h3>
+                        <p class="desc-small">Gli accordi distributivi e le percentuali di split tra i co-autori di un brano sono consolidati digitalmente all'origine tramite blockchain privata. Questo esclude qualsiasi contenzioso amministrativo o interpretativo futuro.</p>
+                    </div>
+                    <div class="pillar-card">
+                        <h3 class="title-medium" style="font-size:18px;">Global Distribution</h3>
+                        <p class="desc-small">Attraverso la dorsale di telecomunicazioni proprietaria del circuito Horizon, garantiamo la distribuzione simultanea dei cataloghi nei cluster di ascolto europei, asiatici e sudamericani, con server dedicati a bassa latenza.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-half">
+                <div class="glass-panel" style="margin-bottom:0;">
+                    <h3 class="title-medium">Come Funziona l'Integrazione in Horizon?</h3>
+                    <p class="desc-small" style="color: var(--text-secondary); margin-bottom: 20px;">
+                        L'ingresso in Ryzn Music Group è strettamente curato per garantire l'eccellenza. Ecco il flusso di lavoro.
+                    </p>
+                    <ul class="process-steps">
+                        <li>
+                            <h4 style="color: white; margin-bottom: 5px;">Invio e Valutazione (A&R)</h4>
+                            <p class="desc-small">Gli artisti o i loro manager inviano i master o i pre-mix all'indirizzo ufficiale <strong>dev.ryzn@gmail.com</strong>. Il team ascolta e scansiona il brano entro 72 ore.</p>
+                        </li>
+                        <li>
+                            <h4 style="color: white; margin-bottom: 5px;">Approvazione & Contrattualizzazione</h4>
+                            <p class="desc-small">Se il brano rispetta i crismi, viene generato lo Smart Contract tramite l'app Horizon ID. Firme digitali e split automatici.</p>
+                        </li>
+                        <li>
+                            <h4 style="color: white; margin-bottom: 5px;">Ottimizzazione Spaziale</h4>
+                            <p class="desc-small">I nostri ingegneri a Londra eseguono il master spaziale e predispongono il file loss-less a 24 bit/192kHz.</p>
+                        </li>
+                        <li>
+                            <h4 style="color: white; margin-bottom: 5px;">Go-Live su Ecosistema Aura</h4>
+                            <p class="desc-small">Lancio sincronizzato nei cluster globali. I ricavi iniziano a maturare istantaneamente ad ogni play.</p>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="glass-panel" style="margin-bottom:0;">
+                    <h3 class="title-medium">Calcolatore di Rendimento Lineare</h3>
+                    <p class="desc-small">Simula le competenze economiche mensili nette inserendo il volume di flussi di streaming stimati su piattaforma Aura (Base fissa garantita: €0.005 per singola riproduzione).</p>
+                    
+                    <div class="sim-box">
+                        <div class="sim-row">
+                            <input type="number" id="sim-streams" class="sim-input" value="200000" oninput="runSim()">
+                            <select id="sim-tier" class="sim-input" onchange="runSim()" style="background:#121216;">
+                                <option value="free">Sound Talent (15% fee)</option>
+                                <option value="premium">Pro Proventi (10% fee)</option>
+                                <option value="elite">Elite Label (5% fee)</option>
+                                <option value="enterprise">Enterprise (0% fee)</option>
+                            </select>
+                        </div>
+                        <div class="sim-result-card">
+                            <span style="font-size:13px; font-weight:600; color:var(--text-secondary);">Netto Spettante Artista:</span>
+                            <span id="sim-out" style="font-size:24px; font-weight:700; color:#FFFFFF;">850,00 €</span>
+                        </div>
+                    </div>
+
+                    <div class="contact-box">
+                        <h4 style="color: white; margin-bottom: 10px;">Vuoi un'analisi personalizzata per il tuo catalogo?</h4>
+                        <p class="desc-small" style="margin-bottom: 15px;">I nostri consulenti sono a disposizione per calcolare il porting dei tuoi master da etichette terze.</p>
+                        <a href="mailto:dev.ryzn@gmail.com?subject=Richiesta%20Analisi%20Catalogo" class="btn-action btn-action-contact" style="width: 100%; font-size: 14px; padding: 12px;">Contatta il Supporto Commerciale</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="pane-aura" class="view-pane">
+            <div class="rio-section-header">
+                <span class="badge badge-primary">Summit Autunnale Horizon</span>
+                <div class="rio-date-tag">24 Settembre 2026</div>
+                <h1 class="title-huge" style="font-size: 48px;">Festival Kings of Aura · Rio de Janeiro</h1>
+                <p class="desc-text" style="max-width: 800px; margin: 0 auto;">
+                    L'evento di convergenza fisica ed elettronica dell'ecosistema musicale. La spiaggia di Copacabana ospiterà la manifestazione dal vivo dedicata alle migliori trenta produzioni internazionali dell'anno. Un palco ad architettura immersiva tridimensionale strutturato per fondere le esecuzioni strumentali con la proiezione olografica dei dati di tracciamento audio in tempo reale.
+                </p>
+                <div style="margin-top: 30px;">
+                    <a href="mailto:dev.ryzn@gmail.com?subject=Richiesta%20Accredito%20Festival%20Rio" class="btn-action">Richiedi Accredito Stampa / VIP</a>
+                </div>
+            </div>
+
+            <div class="grid-half">
+                <div class="allocation-box">
+                    <h3 class="title-medium">Fondo di Sviluppo e Produzione</h3>
+                    <p class="desc-text" style="font-size: 38px; font-weight: 700; color: #FFFFFF; margin-bottom: 10px;">10.000.000 €</p>
+                    <p class="desc-small">
+                        Una linea di credito strategica gestita da Ryzn per finanziare l'estensione discografica degli artisti selezionati. Le allocazioni comprendono sessioni di registrazione nei migliori complessi di Monaco e Londra, arrangiamenti orchestrali sinfonici dal vivo, contratti di ingaggio per turnisti di fama internazionale e campagne di posizionamento algoritmico mirate sui canali digitali globali.
+                    </p>
+                </div>
+                <div class="allocation-box">
+                    <h3 class="title-medium">Premio di Liquidità e Svincolo</h3>
+                    <p class="desc-text" style="font-size: 38px; font-weight: 700; color: var(--accent-purple); margin-bottom: 10px;">1.000.000 €</p>
+                    <p class="desc-small">
+                        Assegnato direttamente al progetto artistico che registrerà il più elevato indice di gradimento e costanza tecnica durante le esibizioni dal vivo a Rio. Questo premio in denaro rappresenta una dotazione liquida immediata, esente da obblighi di restituzione, volta a sostenere l'indipendenza finanziaria e imprenditoriale a lungo termine del marchio dell'artista vincitore.
+                    </p>
+                </div>
+            </div>
+
+            <div class="glass-panel" style="margin-top: 40px;">
+                <h3 class="title-large">Agenda Evento & Accessi</h3>
+                <div class="grid-half">
+                    <div>
+                        <p class="desc-text">Il festival è rigorosamente su invito per i professionisti del settore, ma gli ascoltatori Top 1% della piattaforma Aura ricevono un golden ticket olografico sul proprio dispositivo.</p>
+                        <ul style="list-style: none;">
+                            <li style="margin-bottom: 15px; color: var(--text-secondary);"><strong style="color: white;">Stage Alpha:</strong> Mainstream, Elettronica, Pop Avanzato.</li>
+                            <li style="margin-bottom: 15px; color: var(--text-secondary);"><strong style="color: white;">Stage Beta (Immersivo):</strong> Acustica, Sperimentale, Sinfonica Moderna.</li>
+                            <li style="margin-bottom: 15px; color: var(--text-secondary);"><strong style="color: white;">Networking Lounge:</strong> Incontri diretti con A&R, Sync Manager e Brand Ambassador.</li>
+                        </ul>
+                    </div>
+                    <div class="timeline-box">
+                        <div class="timeline-item">
+                            <span>14:00 - 18:00</span>
+                            <h4>Soundcheck Olografico</h4>
+                            <p class="desc-small">Taratura dei sistemi di proiezione 3D e calibrazione spaziale dell'arena.</p>
+                        </div>
+                        <div class="timeline-item">
+                            <span>19:00 - 23:30</span>
+                            <h4>Main Showcases</h4>
+                            <p class="desc-small">Esibizione della Top 30 artisti globali dell'ecosistema Ryzn.</p>
+                        </div>
+                        <div class="timeline-item">
+                            <span>23:45 - 01:00</span>
+                            <h4>Assegnazione "Horizon Award"</h4>
+                            <p class="desc-small">Consegna del premio da 1M€ e chiusura con set elettronico generativo.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-panel">
+                <h3 class="title-large">Specifiche di Trasmissione dell'Infrastruttura Aura</h3>
+                <p class="desc-text">
+                    La riproduzione sonora su Aura rompe i compromessi qualitativi imposti dalle vecchie piattaforme commerciali. L'architettura software è ottimizzata per preservare l'integrità originaria dell'onda acustica così come concepita in studio di mastering.
+                </p>
+                
+                <div class="tech-spec-row">
+                    <div class="tech-spec-card">
+                        <h4 style="margin-bottom:8px; color:white;">Binaural Rendering Nativo</h4>
+                        <p class="desc-small">Il motore audio decodifica flussi Spaziali a 360 gradi, ricalcolando la posizione dei singoli oggetti sonori in base alle caratteristiche fisiche dei dispositivi di ascolto dell'utente.</p>
+                    </div>
+                    <div class="tech-spec-card">
+                        <h4 style="margin-bottom:8px; color:white;">Prevenzione Anti-Bot (AI)</h4>
+                        <p class="desc-small">I protocolli interni identificano e scartano istantaneamente i tentativi di generazione artificiale di stream tramite bot o reti di simulazione hardware, proteggendo il valore reale delle riproduzioni umane.</p>
+                    </div>
+                    <div class="tech-spec-card">
+                        <h4 style="margin-bottom:8px; color:white;">Lossless Audio Container</h4>
+                        <p class="desc-small">Utilizziamo un codec proprietario basato su compressione bit-perfect a 24-bit/192kHz in grado di ridurre l'occupazione di banda senza introdurre alcuna distorsione armonica.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="pane-pricing" class="view-pane">
+            <div style="max-width: 850px; margin-bottom: 50px;">
+                <span class="badge badge-primary">Trasparenza Fiscale e Contrattuale</span>
+                <h2 class="title-large">I Modelli Operativi di Distribuzione</h2>
+                <p class="desc-text">L'Ecosistema Horizon prevede 4 scaglioni di partnership pensati per ogni livello della tua carriera o della tua impresa musicale. Nessun canone nascosto. In caso di dubbi sulla migrazione di cataloghi esistenti, scrivi a <strong>dev.ryzn@gmail.com</strong>.</p>
+            </div>
+
+            <div class="tier-layout">
+                <div class="tier-panel">
+                    <div>
+                        <span class="badge">Inquadramento Standard</span>
+                        <h3 class="title-medium">Piano Sound Talent</h3>
+                        <p class="desc-small">Progettato per artisti emergenti e produttori indipendenti che necessitano dell'accesso immediato alla rete distributiva ad alta definizione.</p>
+                        <div class="price-display">15%<span>Trattenuta su Royalty</span></div>
+                        <p class="desc-small" style="font-weight: 600; margin-top: -10px;">0 € / Costi Fissi</p>
+                    </div>
+                    <div>
+                        <ul class="feature-points">
+                            <li>Accesso completo alla distribuzione su circuito Aura</li>
+                            <li>Nessuna quota di iscrizione o rinnovo annuale</li>
+                            <li>Mastering digitale lineare centralizzato</li>
+                            <li>Rendicontazione contabile base</li>
+                            <li>Supporto email standard</li>
+                        </ul>
+                        <a href="mailto:dev.ryzn@gmail.com?subject=Richiesta%20Piano%20Sound%20Talent" class="btn-action btn-action-outline" style="width:100%; text-align:center; margin-top:20px;">Richiedi Accesso Base</a>
+                    </div>
+                </div>
+
+                <div class="tier-panel premium-active">
+                    <div>
+                        <span class="badge badge-premium">Inquadramento Professional</span>
+                        <h3 class="title-medium">Premium Pro Proventi</h3>
+                        <p class="desc-small">Ottimizzato per professionisti stabili, con flussi di ascolto internazionali e che necessitano di un'ottimizzazione fiscale migliore.</p>
+                        <div class="price-display">86 €<span>/ mese flat</span></div>
+                        <p class="desc-small" style="color: var(--accent-purple); font-weight: 600; margin-top: -10px;">La trattenuta sulle royalty si riduce al 10%</p>
+                    </div>
+                    <div>
+                        <ul class="feature-points">
+                            <li>Massimizzazione del netto artista (90% erogato)</li>
+                            <li>Pre-mastering ibrido prioritario curato da ingegneri interni</li>
+                            <li>Inserimento preferenziale per le selezioni Festival Rio</li>
+                            <li>Account Manager per sincronizzazioni TV/Cinema</li>
+                            <li>Prelievi giornalieri senza soglia minima</li>
+                        </ul>
+                        <a href="mailto:dev.ryzn@gmail.com?subject=Attivazione%20Piano%20Premium%20Pro" class="btn-action" style="width:100%; text-align:center; background:var(--accent-purple); color:white; margin-top:20px;">Attiva Posizione Pro</a>
+                    </div>
+                </div>
+
+                <div class="tier-panel elite-active">
+                    <div>
+                        <span class="badge badge-elite">Inquadramento B2B</span>
+                        <h3 class="title-medium">Elite Label Consortium</h3>
+                        <p class="desc-small">Strutturato esclusivamente per Etichette Discografiche, Collettivi e Management che gestiscono molteplici artisti sotto un'unica egida.</p>
+                        <div class="price-display">249 €<span>/ mese flat</span></div>
+                        <p class="desc-small" style="color: var(--accent-gold); font-weight: 600; margin-top: -10px;">Trattenuta ridotta al 5% su tutti i sub-account</p>
+                    </div>
+                    <div>
+                        <ul class="feature-points">
+                            <li>Dashboard multi-artista e gestione delegata degli split</li>
+                            <li>95% di payout garantito su tutto il roster</li>
+                            <li>Priorità assoluta A&R per inserimento in playlist Aura</li>
+                            <li>Infrastruttura API per esportare la contabilità</li>
+                            <li>Pass VIP garantiti per gli showcase annuali Horizon</li>
+                        </ul>
+                        <a href="mailto:dev.ryzn@gmail.com?subject=Richiesta%20Piano%20Elite%20Label" class="btn-action" style="width:100%; text-align:center; background:var(--accent-gold); color:black; margin-top:20px;">Diventa Partner Elite</a>
+                    </div>
+                </div>
+
+                <div class="tier-panel enterprise-active">
+                    <div>
+                        <span class="badge badge-enterprise">Corporation & Major</span>
+                        <h3 class="title-medium">Enterprise Horizon Sync</h3>
+                        <p class="desc-small">La soluzione definitiva per cataloghi storici giganteschi e corporation dell'intrattenimento globale. Solo su trattativa riservata.</p>
+                        <div class="price-display">Custom<span>/ anno</span></div>
+                        <p class="desc-small" style="color: var(--accent-emerald); font-weight: 600; margin-top: -10px;">0% Trattenute sulle Royalty - Trattieni il 100%</p>
+                    </div>
+                    <div>
+                        <ul class="feature-points">
+                            <li>Zero commissioni generate dagli streaming</li>
+                            <li>Campagne OOH (Out Of Home) nelle capitali mondiali</li>
+                            <li>Produzione completa per eventi live olografici in esclusiva</li>
+                            <li>Integrazione nativa dei brani in videogiochi e Metaverso</li>
+                            <li>Consulente Legale Horizon assegnato in house</li>
+                        </ul>
+                        <a href="mailto:dev.ryzn@gmail.com?subject=Richiesta%20Enterprise" class="btn-action" style="width:100%; text-align:center; background:var(--accent-emerald); color:white; margin-top:20px;">Contatta la Direzione</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faq-block">
+                <h3 class="title-large" style="font-size: 26px; margin-bottom: 30px;">Approfondimenti Amministrativi e Fiscali</h3>
+                <div class="grid-half">
+                    <div class="faq-node">
+                        <h4>Come vengono gestite le ritenute fiscali sui prelievi?</h4>
+                        <p class="desc-small">La piattaforma liquida le competenze al lordo delle imposte nazionali del paese di residenza dell'artista. Al momento del prelievo, il sistema genera una fattura o una ricevuta automatica conforme alle normative fiscali vigenti (inclusi i regimi agevolati o intracomunitari), lasciando all'artista o alla società l'adempimento della propria dichiarazione dei redditi.</p>
+                    </div>
+                    <div class="faq-node">
+                        <h4>Cosa succede alla scadenza del vincolo di 12 mesi?</h4>
+                        <p class="desc-small">Allo scadere dei primi dodici mesi di permanenza esclusiva su Aura, il contratto si trasforma automaticamente in licenza non esclusiva. L'artista è libero di esportare il medesimo master audio su qualsiasi altra piattaforma di streaming esterna (Spotify, Apple Music, Tidal) senza dover corrispondere alcuna penale o percentuale retroattiva a Ryzn.</p>
+                    </div>
+                    <div class="faq-node">
+                        <h4>È possibile ripartire i ricavi in modo automatico tra più collaboratori?</h4>
+                        <p class="desc-small">Sì. Attraverso il pannello di gestione Horizon ID, è possibile configurare schemi di split automatici inserendo le percentuali esatte spettanti a produttori, autori e interpreti. Il sistema provvederà a suddividere e ad accreditare le somme direttamente sui rispettivi wallet personali all'atto della generazione dello stream, esentando il main artist da incombenze burocratiche.</p>
+                    </div>
+                    <div class="faq-node">
+                        <h4>Quali criteri determinano l'approvazione iniziale di una traccia (A&R)?</h4>
+                        <p class="desc-small">La valutazione combina l'analisi tecnica dei file (assenza di clipping digitale distruttivo, corretta gestione della fase stereofonica, bilanciamento tonale ottimale) alla coerenza stilistica con gli standard qualitativi della piattaforma. In caso di rigetto, inviamo a <strong>dev.ryzn@gmail.com</strong> una scheda tecnica dettagliata per agevolare le correzioni da parte dello studio di registrazione originario.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="pane-legal" class="view-pane">
+            <div class="glass-panel">
+                <span class="badge badge-primary">Tutela del Patrimonio Intellettuale</span>
+                <h2 class="title-large">Quadro Normativo e Garanzie Giuridiche</h2>
+                <p class="desc-text">
+                    L'architettura dei contratti di Ryzn Music Group è redatta per garantire la massima protezione legale all'autore. Di seguito sono esposti i punti fondamentali del disciplinare di licenza d'uso e sfruttamento economico delle opere audio nell'ecosistema Horizon.
+                </p>
+                <div style="margin-bottom: 30px;">
+                    <a href="mailto:dev.ryzn@gmail.com?subject=Richiesta%20Copia%20Contratto%20Standard" class="btn-action btn-action-outline" style="margin-left: 0;">Richiedi Copia Contratto Standard (PDF)</a>
+                </div>
+
+                <table class="legal-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Sezione Contratto</th>
+                            <th>Articolato Tecnico-Giuridico</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="clause-bold">Art. 1 · Natura del Diritto d'Autore</span></td>
+                            <td>I diritti morali e la proprietà intellettuale originaria della composizione musicale e dei testi letterari rimangono integralmente e permanentemente in capo all'artista o ai legittimi co-autori. Ryzn Music Group non acquisisce in nessun caso quote proprietarie stabili sul catalogo editoriale o sui depositi effettuati presso le società di gestione collettiva (SIAE, ASCAP, BMI, GEMA).</td>
+                        </tr>
+                        <tr>
+                            <td><span class="clause-bold">Art. 2 · Sfruttamento Fonomeccanico</span></td>
+                            <td>L'artista concede a Ryzn Music Group una licenza d'uso esclusiva per lo sfruttamento economico e la riproduzione fonomeccanica del Master Audio definitivo registrato, limitatamente alla piattaforma di streaming Aura, per un periodo fisso di 12 mesi a decorrere dalla data ufficiale di pubblicazione digitale nei cataloghi di rete.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="clause-bold">Art. 3 · Trasparenza Contabile & Audit</span></td>
+                            <td>Tutti i flussi finanziari sono generati su base computazionale deterministica. Ogni riproduzione certificata superiore a 30 secondi di ascolto continuativo matura il diritto al compenso fisso stabilito dal piano selezionato. L'artista (o il proprio legale rappresentante) ha il diritto di richiedere tramite <strong>dev.ryzn@gmail.com</strong> un audit tecnico sui log dei server per verificare la corrispondenza statistica.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="clause-bold">Art. 4 · Sync Rights e Utilizzo Commerciale</span></td>
+                            <td>In caso di richieste di inclusione dei brani all'interno di produzioni cinematografiche, serie televisive, videogiochi o spot pubblicitari gestiti da canali partner di Horizon, Ryzn opererà come intermediario di negoziazione non esclusivo. I proventi derivanti dalle licenze di sincronizzazione verranno ripartiti al 50% tra etichetta e artista, previo accordo scritto specifico per ogni singola operazione.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="clause-bold">Art. 5 · Utilizzo di Campionamenti (Clearance)</span></td>
+                            <td>L'artista si assume la piena responsabilità legale in ordine all'originalità dei suoni e delle sequenze utilizzate nella composizione. L'inclusione di campionamenti (samples) estratti da opere di terzi non regolarmente autorizzati o privi di licenza di clearance comporta la risoluzione immediata del contratto, la rimozione dell'opera dai server e l'eventuale rivalsa per danni causati all'infrastruttura di Ryzn.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="clause-bold">Art. 6 · Clausola di Riscatto e Recesso</span></td>
+                            <td>Prima del termine naturale dei 12 mesi, l'artista può richiedere lo svincolo anticipato del master e l'estinzione della licenza d'uso esclusiva. Il recesso è subordinato al rimborso analitico delle sole spese documentate sostenute dall'etichetta per le operazioni di pre-mastering, storage ad alta densità e promozione tecnica dedicata al brano interessato.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="clause-bold" style="color: var(--accent-gold);">Art. 7 · Opere Generate da Intelligenze Artificiali</span></td>
+                            <td>A tutela degli artisti umani, Ryzn Music Group vieta severamente la distribuzione di opere la cui componente melodica, vocale o testuale sia stata generata interamente tramite software di sintesi AI senza intervento artistico sostanziale. L'utilizzo di tool AI per il mixing o il processing di segnali organici è consentito, ma deve essere dichiarato nella scheda di consegna del master.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="clause-bold" style="color: var(--accent-purple);">Art. 8 · Diritti Web3 e Metaverso</span></td>
+                            <td>La concessione in licenza ad Aura comprende la ritrasmissione olografica e spaziale all'interno di ambienti digitali persistenti (Metaversi) affiliati all'ecosistema Horizon. Qualsiasi creazione di derivati crittografici (es. NFT musicali) associati al master resta tuttavia un diritto esclusivo riservato all'artista, che potrà gestirlo in totale autonomia o tramite i servizi opzionali della Label.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <div class="modal-mask" id="securityModal" onclick="if(event.target === this) closeLoginGate()">
+        <div class="modal-box">
+            <div class="horizon-badge">H</div>
+            <h3 class="title-medium" style="margin-bottom:10px;">Autenticazione Horizon ID</h3>
+            <p class="desc-small" style="line-height:1.5; margin-bottom:25px;">
+                I moduli amministrativi ed economici sono protetti da crittografia end-to-end.<br><br>
+                Per il periodo di <strong>pre-lancio 2026</strong>, l'accesso ai pannelli contabili e la creazione di nuovi profili avviene esclusivamente tramite invito o valutazione A&R diretta.
+            </p>
+            <a href="mailto:dev.ryzn@gmail.com?subject=Richiesta%20Creazione%20Horizon%20ID" class="btn-action" style="width:100%; margin-bottom:15px; background:var(--accent-blue); color:#000;">Richiedi Invito Ufficiale</a>
+            <button class="btn-action" style="width:100%; background:transparent; border: 1px solid var(--border-ios); color:#FFFFFF;" onclick="closeLoginGate()">Ritorna al Portale</button>
+            <p class="desc-small" style="margin-top: 20px; font-size: 12px;">Hai problemi di accesso? Scrivi al team tecnico: <a href="mailto:dev.ryzn@gmail.com" style="color: var(--accent-blue); text-decoration: none;">dev.ryzn@gmail.com</a></p>
+        </div>
+    </div>
+
+    <div class="ios-dock-bar">
+        <button class="dock-btn active" id="dock-pane-home" onclick="switchPane('pane-home')">
+            <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            Dashboard
+        </button>
+        <button class="dock-btn" id="dock-pane-aura" onclick="switchPane('pane-aura')">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14.5c-2.49 0-4.5-2.01-4.5-4.5S9.51 7.5 12 7.5s4.5 2.01 4.5 4.5-2.01 4.5-4.5 4.5z"/></svg>
+            Aura & Rio
+        </button>
+        <button class="dock-btn" id="dock-pane-pricing" onclick="switchPane('pane-pricing')">
+            <svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+            Piani
+        </button>
+        <button class="dock-btn" id="dock-pane-legal" onclick="switchPane('pane-legal')">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+            Legal
+        </button>
+    </div>
+
+    <script>
+        function switchPane(paneId) {
+            // Disable all visible frames
+            const panes = document.querySelectorAll('.view-pane');
+            panes.forEach(pane => pane.classList.remove('active-pane'));
+
+            // Show targets
+            document.getElementById(paneId).classList.add('active-pane');
+
+            // Header tabs state refreshment
+            const triggers = document.querySelectorAll('.tab-trigger');
+            triggers.forEach(trig => trig.classList.remove('active'));
+            const activeTrig = document.getElementById('btn-' + paneId);
+            if (activeTrig) activeTrig.classList.add('active');
+
+            // Bottom bar refreshing
+            const dockBtns = document.querySelectorAll('.dock-btn');
+            dockBtns.forEach(btn => btn.classList.remove('active'));
+            const activeDock = document.getElementById('dock-' + paneId);
+            if (activeDock) activeDock.classList.add('active');
+
+            // Smooth scrolling recovery
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function runSim() {
+            const streams = parseFloat(document.getElementById('sim-streams').value) || 0;
+            const tier = document.getElementById('sim-tier').value;
+            
+            const basePayoutPerStream = 0.005; 
+            const rawGross = streams * basePayoutPerStream;
+            
+            let netPayout = 0;
+            if (tier === 'free') netPayout = rawGross * 0.85;       // 15% fee
+            else if (tier === 'premium') netPayout = rawGross * 0.90; // 10% fee
+            else if (tier === 'elite') netPayout = rawGross * 0.95;   // 5% fee
+            else if (tier === 'enterprise') netPayout = rawGross;     // 0% fee
+
+            document.getElementById('sim-out').innerText = netPayout.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+        }
+
+        function triggerLoginGate() {
+            document.getElementById('securityModal').classList.add('open');
+        }
+
+        function closeLoginGate() {
+            document.getElementById('securityModal').classList.remove('open');
+        }
+        
+        // Run initial simulation state
+        runSim();
+    </script>
+</body>
+</html>
